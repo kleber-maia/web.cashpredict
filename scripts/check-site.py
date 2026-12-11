@@ -126,14 +126,17 @@ gallery={item['file']:item for item in fresh['images']}
 names={'dashboard','cash-flow','categories','recurrent','payments','goals','net-worth','outlook','ipad'}
 assert set(gallery)=={'img/horizon/'+name+'.png' for name in names}
 assert 'img/current/' not in html
+gallery_urls=set()
 for source,item in gallery.items():
     data=(ROOT/source).read_bytes()
     assert hashlib.sha256(data).hexdigest()==item['sha256']
     assert item['sha256'] not in {img['sha256'] for img in entries.values()}
     assert struct.unpack('>II',data[16:24])==(item['width'],item['height'])
-    assert ('href',source) in page.refs, 'Full-size screen link required'
+    url=source+'?v='+item['app_commit'] if 'app_commit' in item else source
+    assert ('src',url) in page.refs and ('href',url) in page.refs, 'Gallery and full-size URLs must match'
+    gallery_urls.add('https://cashpredict.app/'+url)
 check_frames(page,gallery)
-assert set(page.schemas[0]['screenshot'])=={'https://cashpredict.app/'+path for path in gallery}
+assert set(page.schemas[0]['screenshot'])==gallery_urls
 
 assert len(page.videos)==1
 assert {'muted','loop','playsinline','aria-label'} <= page.videos[0].keys()

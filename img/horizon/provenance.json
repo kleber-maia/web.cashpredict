@@ -53,9 +53,10 @@
       "width": 1206,
       "height": 2622,
       "device": "iPhone 18 Pro",
-      "sha256": "a085d6501d2f26ca6a4dae8fc09a6e4de204d7688ed1fb07495ab5a1c81c7390",
+      "sha256": "31cbad9474476b1af33cca9c1c28c3fa40a5d2cd083f515a717d5b8332f67918",
       "route": "dashboard?card=cash-flow",
-      "fixture": "Fictional checking balance of 5100 and recurring pay of 3550. Cash and net worth verified positive throughout the forecast."
+      "fixture": "Fictional checking balance of 5100 and recurring pay of 3550. Cash and net worth verified positive throughout the forecast.",
+      "app_commit": "91ea614"
     },
     {
       "file": "img/horizon/dashboard.png",
@@ -69,9 +70,10 @@
       "width": 1640,
       "height": 2360,
       "device": "iPad (A16)",
-      "sha256": "87bfc4271d421c31266fa9a6e359742b366f579be6d9af26eecdd4df471c9c26",
+      "sha256": "7e2cacd4113288f029715d879300c932582be1838c225878f1ad58af37cb389a",
       "route": "recurrent?dashboard-card=cash-flow",
-      "fixture": "Fictional checking balance of 5100 and recurring pay of 3550. Cash and net worth verified positive throughout the forecast."
+      "fixture": "Fictional checking balance of 5100 and recurring pay of 3550. Cash and net worth verified positive throughout the forecast.",
+      "app_commit": "91ea614"
     }
   ]
 }

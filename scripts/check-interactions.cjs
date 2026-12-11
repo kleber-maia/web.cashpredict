@@ -29,7 +29,7 @@ for(let i=0;i<3;i++){
   t.location.hash='#privacy-details';t.callbacks.hashchange();assert(t.details.open);
   t.details.open=false;t.callbacks.hashchange();assert(t.details.open);
   t.details.open=false;t.callbacks.click({target:{closest:()=>({getAttribute:()=> '#privacy-details'})}});assert(t.details.open);
-  t.callbacks['button:click']();t.callbacks['media:(min-width: 761px)']();assert.equal(t.button.expanded,'false');
+  t.callbacks['button:click']();t.callbacks['media:(min-width: 1051px) and (min-aspect-ratio: 1/1)']();assert.equal(t.button.expanded,'false');
   t.location.hash='#%broken';assert.doesNotThrow(()=>t.callbacks.hashchange());
   assert.equal(t.observed.length,1);t.reveal();assert.equal(t.observed.length,0);assert.equal(t.element.classList.added,'reveal-in');
 }

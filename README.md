@@ -1,65 +1,73 @@
 # Cash Predict website
 
-Static, buildless website for https://cashpredict.app. The selected design combines
-the Light direction’s spacious product story with the Dark direction’s navy contrast.
-One responsive layout follows system appearance using `prefers-color-scheme`; no
-manual preference, cookie, remote font, analytics, framework or third-party runtime
-is added to the website. Editorial is an archived exploration, not the selected site.
+Horizon is a static site for https://cashpredict.app. The first screen plays a
+20.7-second silent tour of the Cash Predict dashboard and Future Outlook. The
+app footage comes from a fresh iPhone Duo outer display recording on iOS 27.3
+with isolated fictional data. The illustrated landscape, device surround and tap
+indicators were added during editing. The interactive forecast example uses
+a separate fictional balance and does not access any visitor data.
 
-## Source and hosting
+## Hosting and local review
 
-- Checkout: `/Users/klebermaia/Projects/web.cashpredict`.
-- Repository: `git@github.com:kleber-maia/web.cashpredict.git`.
-- GitHub Pages API verified on 2026-10-26: legacy publishing from `master`, `/`,
-  custom domain `cashpredict.app`; baseline `78106758f647c1094b6a8456ac1026e43ef8b54c`.
-- CNAME and hosting configuration are unchanged. The user approved this design and
-  publication on 2026-10-26: “looks nice: publish it”. Publish only the production
-  website deliverables to the existing `master` branch; leave local design previews
-  and the separate app checkout untouched. No hosting or DNS changes are needed.
+The existing GitHub Pages repository publishes from the root of master. Keep
+CNAME and the legal PDFs intact. Only publish when explicitly requested.
+The local previews directory contains historical designs outside the release.
 
-## Preview and checks
-
-The detached local server serves this checkout on `http://127.0.0.1:8765/`.
-It is bound to loopback, not exposed publicly. To start a stopped server:
-
-```sh
-python3 -m http.server 8765 --bind 127.0.0.1
-```
-
-The selected automatic site is `/`. Local review pages are intentionally excluded
-from production commits. The noindex review page `/previews/system/`
-shows generated Light and Dark review copies of that exact site and stylesheet,
-with tokens pinned only in those noindex review files. IAB forces its dark preference
-after loading even on an iframe requesting light, so the pinned review copies allow
-honest visual verification of both palettes without changing the Mac’s settings.
-The product site has no override and uses only the system media query.
-The earlier `/previews/dark/`, `/previews/light/` and `/previews/editorial/` are
-historical local explorations and are not linked from the selected site.
+Open index.html or serve this directory on loopback for browser testing.
 
 ```sh
 python3 scripts/check-site.py
 node --check assets/js/site.js
-# Optional: also inspect local design explorations, when present.
+node scripts/check-interactions.cjs
+# Optional when the archived designs are present
 python3 scripts/check-site.py --include-previews
 ```
 
-Checks cover links, anchors, schemas, preserved destinations/message, original image
-hashes, seven full captures, matching frame models/orientations/openings, license
-provenance and Pages CNAME. Responsive and visual rendering still require IAB review.
-The site works without JavaScript; JavaScript adds the mobile menu and automatically
-opens a linked FAQ. All screenshot detail crops were removed from the selected site.
+## Hero video
 
-## Design and preserved content
+Keep both H.264 MP4 files in assets/horizon with their matching JPEGs.
+The mobile cut places the phone below the heading at 1:1 and narrower ratios.
+Wider viewports show the desktop cut with the phone on the right. Match the
+media queries for the poster, video and stylesheet. The clips have identical
+timelines so playback can continue when the layout changes. Encode silent
+30 fps video with the MP4 metadata at the beginning for streaming.
 
-The two original statements remain: “Micromanaging expenses is ancient thinking.”
-and “Cash Predict is all about your present and future.” The logo, future focus,
-no-micromanagement philosophy, App Store destination, support and blog are preserved.
-Website text is navy/charcoal in light mode and white in dark mode; green remains
-only within genuine app UI. The logo and official App Store badge follow the system
-appearance too. Design dials: variance 7, motion 2, density 3; native CSS evolves the
-existing static site with an editorial layout and system light/dark palettes.
+Verify that play and pause work, the loop returns to the opening dashboard,
+and scrolling offscreen stops playback. Reduced motion or data saver starts
+with the still image. Without JavaScript the poster, download links, sample
+chart and native FAQ disclosures remain available. Exercise the date controls
+and confirm the balance changes from $2,250 to $850 to $2,850.
 
-Current app evidence is version 27.0.4, commit
+## Product gallery
+
+The December 11 gallery in img/horizon contains eight original iPhone 18 Pro
+captures and one iPad (A16) landscape capture. The app ran in light mode on
+the retained 27.3 simulators with fictional, isolated data and no cloud sync.
+See provenance.json for dimensions, hashes and the app revision. The app
+tour uses the original Apple frames from img/apple. The iPad PNG retains
+its native orientation metadata. Open each screenshot and test zoom, Escape,
+and keyboard focus return. Without script support each image links to its PNG.
+
+The video landscape and page use the onboarding navy (#171C46) and the
+shared AccentColor (#0CC775). Light sections use onboarding paper (#F8F7F2)
+and darker green lettering for contrast. The site respects system appearance.
+
+## Search and pricing
+
+Keep the canonical URL and sitemap on https://cashpredict.app/. The crawler
+policy allows public search and OAI-SearchBot while excluding GPTBot. The
+HTML includes the app description, product screenshots, annual US Plus price
+and FAQ without requiring JavaScript. When the US subscription changes, verify
+the App Store listing and update the pricing section, FAQ, metadata, structured
+offers and tests together. Keep regional pricing guidance visible.
+
+Check the responsive menu, repeated privacy links, Escape and no-script behavior
+in addition to the automated checks. The hero replaces the previous decorative
+timeline. Reduced motion uses its still frame and disables copy reveals.
+
+## Earlier feature and policy review
+
+The previous review used version 27.0.4, commit
 `5fca70cee1a9ae1d90065da37b800a8d41daa78a` in `kleber-maia/cash-predict`:
 
 | Website claim | App source evidence |
@@ -90,12 +98,12 @@ that as an unread field; it is not a documented collection gate. This website
 work does not change app telemetry or rewrite legal policies. The standard EULA
 showed no additional material product-feature inconsistency in this comparison.
 
-## Genuine screenshots and Apple artwork
+## Archived screenshots and Apple artwork
 
 `img/current/provenance.json` is the source of truth for seven original native PNGs,
 app baseline/version, device, runtime, fictional $60k dataset and capture method.
 Those files have not been retouched, recomposed, cropped or re-encoded in this step.
-Every screenshot in the selected site is displayed in full inside an official frame.
+Every screenshot in the archived gallery is displayed in full inside an official frame.
 Links to original PNGs remain for inspection. The native app’s existing chart-label
 clipping is visible faithfully; this website work does not change the app.
 
@@ -126,46 +134,6 @@ normal financial store, existing stash and accepted App Store artwork are untouc
 
 ## Link-share thumbnail
 
-`img/social/cash-predict-v1.jpg` is the 1200×630 JPEG social card. It uses the
-site’s navy palette, original logo, hero message and genuine Cash Flow Forecast
-capture inside the unmodified official iPhone frame. The original UI and frame
-assets remain unchanged. Render `scripts/social-card.html` at exactly 1200×630
-and save a browser screenshot to reproduce the composition.
-
-Open Graph and X `summary_large_image` metadata point to the same absolute HTTPS
-image URL, with dimensions, MIME type and descriptive alt text. The canonical
-URL remains `https://cashpredict.app/`. Use a new versioned image filename when
-changing the artwork; sharing services may retain older cached previews.
-
-
-## November 2026 refresh
-
-The new direction uses larger editorial typography, violet emphasis, rounded feature
-and pricing panels, a sticky navigation, and a decorative forward-flow timeline.
-Timeline motion ends within five seconds; copy/cards reveal once on entry. Neither
-devices nor ancestors containing devices are animated. Content is visible before
-JavaScript and remains visible if enhancement fails. System reduced-motion disables
-all motion, including if that system preference changes while the page is open.
-The navigation works without JavaScript; native FAQ disclosures remain accessible.
-
-Cash Predict is free with ads; Plus is $20 USD/year to remove ads. Visible pricing
-and MobileApplication offers agree. Existing analytics caveats and legal PDFs are
-preserved. Descriptive metadata, crawlable product copy, an XML sitemap, and explicit
-OAI-SearchBot access improve eligibility for search discovery. GPTBot is blocked.
-Crawl access does not guarantee indexing, ranking or a ChatGPT recommendation.
-No third-party scripts, fonts, analytics or client storage were added.
-
-Run `python3 scripts/check-site.py`, `node --check assets/js/site.js`, and
-`node scripts/check-interactions.cjs`. The latter is a deterministic DOM-stub unit
-test, not a browser test. Source checks and all unit tests passed. Chrome visual QA on the Mac mini verified
-1200px desktop light, native desktop dark, 400px mobile light/dark, and 320px
-mobile light. Menu reopening, Escape/focus, pricing navigation and repeated
-same-hash privacy disclosure were exercised. DevTools reduced-motion emulation
-activated the animation/transition suppression rules. A no-JavaScript reload
-confirmed accessible navigation and native FAQ behavior. The expanded mobile
-no-script header is static so it cannot obscure anchor targets; this was corrected
-and visually rechecked. Chrome emulation is not a substitute for physical-device
-Safari testing. The loopback preview remains http://127.0.0.1:8765/.
-
-Review screenshots are local artifacts under `/tmp/cashpredict-review-nov08/` and
-are not production files. Existing master/root GitHub Pages publishing is retained.
+Render scripts/social-card.html at 1200 × 630 with a device scale of one.
+Export to img/social/horizon.jpg. The share card uses the same opening
+artwork as the website. Update both social URLs when changing the filename.

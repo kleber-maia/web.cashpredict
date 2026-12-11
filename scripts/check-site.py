@@ -3,9 +3,9 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
-import hashlib,json,struct,re,sys
 import xml.etree.ElementTree as ET
 from urllib.robotparser import RobotFileParser
+import hashlib,json,struct,re,sys
 
 ROOT=Path(__file__).resolve().parents[1]
 class Page(HTMLParser):
@@ -15,9 +15,13 @@ class Page(HTMLParser):
         self.schemas,self.script,self.h1_count=[],None,0
         self.metadata,self.canonicals={},[]
         self.text,self.devices,self.divs=[],[],[]
+        self.videos=[]
+        self.sources=[]
         self.feed(path.read_text())
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
+        if tag=='video':self.videos.append(attrs)
+        if tag=='source':self.sources.append(attrs)
         if tag=='meta':
             key=attrs.get('property') or attrs.get('name')
             if key and (key.startswith('og:') or key.startswith('twitter:')):
@@ -90,24 +94,59 @@ for entry in assets.values():
 assert (ROOT/'img/apple/Apple-Design-Resources-License.txt').is_file()
 
 page=pages[main_path];html=main_path.read_text();text=' '.join(' '.join(page.text).split())
-assert len(page.devices)==7,'Every capture needs its own complete device frame'
-seen=set()
-for device in page.devices:
-    assert 'has-frame' in device['attrs']['class']
-    screen=[i for i in device['images'] if i.get('class')=='app-screen']
-    bezel=[i for i in device['images'] if i.get('class')=='device-bezel']
-    assert len(screen)==len(bezel)==1,'One native screen and one Apple frame per figure'
-    screen,bezel=screen[0],bezel[0]
-    source=unquote(urlsplit(screen['src']).path);assert source in entries
-    assert source not in seen;seen.add(source)
-    entry=entries[source]
-    assert (int(screen['width']),int(screen['height']))==(entry['width'],entry['height'])
-    ipad=source.endswith('/ipad.png');frame=assets['iPad (A16)' if ipad else 'iPhone 18 Pro']
-    assert urlsplit(bezel['src']).path=='img/apple/'+frame['file']
-    assert (int(bezel['width']),int(bezel['height']))==tuple(frame['canvas'])
-    expected=(entry['height'],entry['width']) if ipad else (entry['width'],entry['height'])
-    assert tuple(frame['screen'][2:])==expected,'Native screen proportions must match the Apple opening'
-assert seen==set(entries)
+# The earlier framed gallery remains available in the local design archive.
+def check_frames(review, entries):
+    assert len(review.devices)==len(entries),'Every capture needs its own complete device frame'
+    def archived_path(ref):
+        return (review.path.parent/unquote(urlsplit(ref).path)).resolve().relative_to(ROOT).as_posix()
+    seen=set()
+    for device in review.devices:
+        assert 'has-frame' in device['attrs']['class']
+        screen=[i for i in device['images'] if i.get('class')=='app-screen']
+        bezel=[i for i in device['images'] if i.get('class')=='device-bezel']
+        assert len(screen)==len(bezel)==1,'One native screen and one Apple frame per figure'
+        screen,bezel=screen[0],bezel[0]
+        source=archived_path(screen['src']);assert source in entries
+        assert source not in seen;seen.add(source)
+        entry=entries[source]
+        assert (int(screen['width']),int(screen['height']))==(entry['width'],entry['height'])
+        ipad=source.endswith('/ipad.png');frame=assets['iPad (A16)' if ipad else 'iPhone 18 Pro']
+        assert archived_path(bezel['src'])=='img/apple/'+frame['file']
+        assert (int(bezel['width']),int(bezel['height']))==tuple(frame['canvas'])
+        expected=(entry['height'],entry['width']) if ipad else (entry['width'],entry['height'])
+        assert tuple(frame['screen'][2:])==expected,'Native screen proportions must match the Apple opening'
+    assert seen==set(entries)
+
+for path,review in pages.items():
+    if path.parent.name=='system' and path.stem in ('light','dark'):
+        check_frames(review, entries)
+
+fresh=json.loads((ROOT/'img/horizon/provenance.json').read_text())
+gallery={item['file']:item for item in fresh['images']}
+names={'dashboard','cash-flow','categories','recurrent','payments','goals','net-worth','outlook','ipad'}
+assert set(gallery)=={'img/horizon/'+name+'.png' for name in names}
+assert 'img/current/' not in html
+for source,item in gallery.items():
+    data=(ROOT/source).read_bytes()
+    assert hashlib.sha256(data).hexdigest()==item['sha256']
+    assert item['sha256'] not in {img['sha256'] for img in entries.values()}
+    assert struct.unpack('>II',data[16:24])==(item['width'],item['height'])
+    assert ('href',source) in page.refs, 'Full-size screen link required'
+check_frames(page,gallery)
+assert set(page.schemas[0]['screenshot'])=={'https://cashpredict.app/'+path for path in gallery}
+
+assert len(page.videos)==1
+assert {'muted','loop','playsinline','aria-label'} <= page.videos[0].keys()
+assert 'playback' in page.ids and page.videos[0]['id']=='tour'
+clips=[src for src in page.sources if src.get('type')=='video/mp4']
+assert [src['src'] for src in clips]==['assets/horizon/mobile.mp4','assets/horizon/desktop.mp4']
+assert clips[0]['media']==page.sources[0]['media'] and 'media' not in clips[1]
+for src in clips:
+    path=ROOT/src['src']
+    video=path.read_bytes()
+    assert video[4:8]==b'ftyp' and 0<video.find(b'moov')<video.find(b'mdat'), 'Use fast-start MP4'
+    assert b'avc1' in video and b'soun' not in video, 'Use a silent H.264 clip'
+    assert path.with_suffix('.jpg').read_bytes().startswith(b'\xff\xd8')
 assert 'Micromanaging expenses is ancient thinking.' in text
 assert 'Cash Predict is all about your present and future.' in text
 assert len(page.schemas)==1 and page.schemas[0]['@type']=='MobileApplication'
@@ -118,22 +157,14 @@ for dest in ['https://apps.apple.com/app/apple-store/id6444193844?pt=119005924&c
 css=(ROOT/'assets/css/custom.css').read_text()
 assert '@media(prefers-color-scheme:dark)' in css
 assert 'color-scheme:light dark' in css
-assert not any(effect in css for effect in ['object-fit:cover','box-shadow:','clip-path:','filter:'])
-# Motion belongs only to the decorative line and copy reveal, never Apple artwork.
-for selectors, declarations in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
-    if any(effect in declarations for effect in ['animation:', 'transform:']):
-        assert all(selector.strip() in ['.flow-line::after', '.flow-line:nth-of-type(4)::after', '.reveal-in', 'from', 'to', '*', '*::before', '*::after'] for selector in selectors.split(',')), f'Unexpected motion target: {selectors}'
-js=(ROOT/'assets/js/site.js').read_text()
-assert "'.hero-copy, .section-copy, .manifesto h2, .section-heading, .principles article, .price-card'" in js
-assert 'prefers-reduced-motion: reduce' in js
-assert 'prefers-reduced-motion:reduce' in css
+assert 'object-fit:cover' in css and '100svh' in css
 assert 'max-width:none' in css and 'height:auto' in css
 assert page.canonicals==['https://cashpredict.app/'],'One HTTPS canonical required'
 meta=page.metadata
 assert meta['og:url']==page.canonicals[0]
 assert meta['og:type']=='website' and meta['og:site_name']=='Cash Predict'
 assert meta['twitter:card']=='summary_large_image'
-image_url='https://cashpredict.app/img/social/cash-predict-v1.jpg'
+image_url='https://cashpredict.app/img/social/horizon.jpg'
 assert meta['og:image']==meta['twitter:image']==image_url
 assert meta['og:image:type']=='image/jpeg'
 assert (meta['og:image:width'],meta['og:image:height'])==('1200','630')
@@ -142,13 +173,12 @@ for field in ['title','description']:assert meta['og:'+field]==meta['twitter:'+f
 image=(ROOT/urlsplit(image_url).path.lstrip('/')).read_bytes()
 assert image.startswith(b'\xff\xd8') and len(image)<5*1024*1024,'JPEG social card under 5 MB'
 assert (ROOT/'CNAME').read_text().strip()=='cashpredict.app'
-print('PASS: selected system-appearance site; seven full native captures with matching original Apple frames; original hashes, aspect ratios, links, anchors, schema, message, license, unique social metadata, JPEG share artwork and Pages CNAME.')
-
+print('PASS: Horizon video sources and posters, archived asset provenance, links, schema, social artwork and Pages domain.')
 # Discoverability is crawl access and useful facts, not a ranking guarantee.
 assert '<title>Cash Predict | Cash Flow Forecast App for iPhone &amp; iPad</title>' in html or '<title>Cash Predict | Cash Flow Forecast App for iPhone & iPad</title>' in html
-assert '$20' in text and 'year' in text
+assert '$19.99' in text and 'year' in text
 assert page.schemas[0]['offers'][0]['price']=='0'
-assert page.schemas[0]['offers'][1]['price']=='20'
+assert page.schemas[0]['offers'][1]['price']=='19.99'
 assert page.schemas[0]['offers'][1]['priceCurrency']=='USD'
 assert page.schemas[0]['offers'][1]['priceSpecification']['unitText']=='year'
 assert 'analytics may include aggregate cash, savings, credit and debt balances' in text
@@ -162,6 +192,16 @@ for bot in ['Googlebot','Bingbot','OAI-SearchBot']:
     assert not robots.can_fetch(bot,'https://cashpredict.app/private/')
 assert not robots.can_fetch('GPTBot','https://cashpredict.app/')
 assert robots.site_maps()==['https://cashpredict.app/sitemap.xml']
-print('PASS: search/ChatGPT crawl policy, sitemap, descriptive metadata, free and annual pricing, analytics disclosure, reduced-motion and artwork motion boundaries.')
 
-assert 'html:not(.js) .site-header{position:static}' in css, 'No-script mobile navigation must not cover anchors'
+assert page.schemas[0]['offers'][1]['priceSpecification']['price']=='19.99'
+assert page.schemas[0]['image']==image_url
+assert 'pricing' in page.ids and 'href="#pricing"' in html
+assert len(re.findall(r'<meta name="description" content="[^"]+">',html))==1
+assert 'noindex' not in html.lower()
+assert 'prefers-reduced-motion: reduce' in (ROOT/'assets/js/site.js').read_text()
+assert '@media(prefers-reduced-motion:reduce)' in css
+assert 'html:not(.js) .site-header{position:static}' in css
+for selectors, declarations in re.findall(r'([^{}]+)\{([^{}]*)\}', (ROOT/'assets/css/gallery.css').read_text()):
+    if 'device' in selectors or 'app-screen' in selectors:
+        assert not any(prop in declarations for prop in ('transform:', 'animation:', 'object-fit:cover'))
+print('PASS: search metadata, pricing, crawl policy, sitemap, disclosure and motion safeguards.')

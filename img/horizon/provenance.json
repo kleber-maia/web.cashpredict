@@ -1,0 +1,73 @@
+{
+  "captured_at": "2026-12-11",
+  "app_version": "27.1.0",
+  "app_commit": "38703d6",
+  "runtime": "iOS / iPadOS 27.3",
+  "appearance": "light",
+  "data": "Isolated unsynced fictional onboarding fixture with contributions and debt goals. Original full screen PNGs.",
+  "images": [
+    {
+      "file": "img/horizon/recurrent.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "d61f7bb02a49dcc5a2d95c0771532c66bdd05a75c4fc12970f00b13fc5fac88d"
+    },
+    {
+      "file": "img/horizon/outlook.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "e0c6c8e347180b21b6ff823f6365441ca4e5f972ad917a60edb71624e4223df3"
+    },
+    {
+      "file": "img/horizon/net-worth.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "f3e6e56bb709c522c9d74a23d7855c623d2b4bf4c1d79127306453c94191adc9"
+    },
+    {
+      "file": "img/horizon/categories.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "b4d4ce74c5fc8ed232e3194f424b2d7e8670d2289200f8d226687c19efd3efad"
+    },
+    {
+      "file": "img/horizon/goals.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "12718b179f4343ee752cd5e980d9632157b94d88f4d6e0371492c01362382c79"
+    },
+    {
+      "file": "img/horizon/payments.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "2e3d2f811f41c6a391c5d08b8dbfbecc46d887b24beb60e5cc375a47c1d6378d"
+    },
+    {
+      "file": "img/horizon/cash-flow.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "ce5cfe00945107917f17395cebdb1159cff80cd2caa2dd0203527a4ad66e318b"
+    },
+    {
+      "file": "img/horizon/dashboard.png",
+      "width": 1206,
+      "height": 2622,
+      "device": "iPhone 18 Pro",
+      "sha256": "09ec32eda9e4dc5b903c20101ad54e57ef65a19fa4d45682ab979c59bab32a59"
+    },
+    {
+      "file": "img/horizon/ipad.png",
+      "width": 1640,
+      "height": 2360,
+      "device": "iPad (A16)",
+      "sha256": "b1beb34f7e4bd507dd3ab4f5cdd553047de4099be105049d5b420ec240e18acd"
+    }
+  ]
+}

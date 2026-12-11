@@ -1,0 +1,56 @@
+
+/* Complete app screens, with framing from the original Apple artwork. */
+.tour-section {padding-block:var(--space);text-align:center}
+.tour-section .kicker {margin:0 0 1.45rem;letter-spacing:.12em;text-transform:uppercase;font-size:.82rem;font-weight:650;color:var(--blue)}
+.tour-section h2 {font-size:clamp(2.55rem,5.3vw,5.4rem);text-wrap:balance}
+.tour-section p:not(.kicker) {margin:1.15rem auto 0;max-width:36em;font-size:clamp(1.04rem,1.45vw,1.28rem);color:var(--muted);text-wrap:pretty}
+.screens {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;margin-top:clamp(2.5rem,5vw,5rem)}
+.screens article {text-align:left}
+.screens h3 {margin-top:1.65rem}
+.screens article p:not(.kicker) {font-size:1.06rem;margin-top:.6rem}
+.screen-link {display:block;width:fit-content;max-width:100%;margin-inline:auto;cursor:zoom-in;border-radius:1.5rem}
+.device {position:relative;isolation:isolate}
+.device-iphone {width:min(100%,18rem);aspect-ratio:1350/2760}
+.device-ipad {width:min(100%,60rem);aspect-ratio:2760/2040}
+.device-bezel {display:block;position:relative;width:100%;height:auto;max-width:none;pointer-events:none}
+.app-screen {position:absolute;height:auto;z-index:-1}
+.device-iphone .app-screen {left:5.333333%;top:2.5%;width:89.333333%;border-radius:14.3% / 6.6%}
+.device-ipad .app-screen {left:7.246377%;top:9.803922%;width:85.507246%;border-radius:2.6% / 3.75%}
+.screens .screen-link {width:min(100%,18rem)}
+.screens article {max-width:18rem;margin-inline:auto}
+.long-view {background:var(--sea);color:var(--foam);--blue:var(--mint);--muted:#d5e8ed}
+.long-view .grid {align-items:center;gap:6%;grid-template-columns:3fr 5fr}
+.long-view .pair {display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.pair .screen-link {width:min(100%,17rem)}
+.pair .screen-link:first-child {margin-bottom:3rem}
+.pair .screen-link:last-child {margin-top:3rem}
+.grid .fine,.tour-section .fine:not(.kicker) {font-size:.95rem}
+.devices {border-bottom:1px solid var(--line)}
+.devices .screen-link {width:min(100%,60rem);margin-top:3rem}
+.grid.trust {border-bottom:1px solid var(--line)}
+.trust a {display:inline-block;margin-top:1.3rem;text-decoration:underline;font-weight:600}
+.trust p:first-child {margin-top:0}
+dialog {background:var(--paper);color:var(--ink);border:none;border-radius:1rem;padding:0;max-height:93dvh;max-width:94vw}
+dialog::backdrop {background:rgb(6 24 38 / 84%)}
+dialog img {display:block;max-width:94vw;max-height:calc(93dvh - 3.5rem);object-fit:contain;cursor:zoom-in}
+dialog .zoomed {max-width:none;max-height:none;cursor:zoom-out}
+dialog form {position:sticky;top:0;left:0;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:0 .8rem;height:3.5rem;gap:1rem;font-weight:600}
+dialog button {font-size:1.6rem;min-width:44px;min-height:44px}
+@media(max-width:850px) {
+  .long-view .grid {grid-template-columns:1fr;gap:2.5rem}
+  .screens {gap:4%}
+  .screens article p:not(.kicker) {font-size:1rem}
+}
+@media(max-width:680px) {
+  .screens {grid-template-columns:1fr;gap:3.25rem}
+  .screens article {text-align:center;max-width:22rem}
+  .screens .screen-link {width:min(68vw,15.5rem)}
+  .screens h3 {margin-top:1.2rem}
+  .devices .screen-link {margin-top:1.5rem}
+}
+#zoom {display:block;padding:0;max-width:none}
+#zoom:hover {opacity:1}
+html:has(dialog[open]) {overflow:hidden}
+dialog form {box-sizing:border-box;z-index:1}
+dialog #zoom:focus-visible {outline-offset:-4px}
+@media(max-width:1050px) {header nav {display:none}}

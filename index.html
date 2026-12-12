@@ -25,9 +25,9 @@
   <meta name="twitter:description" content="Forecast cash flow, schedule bill reminders and plan savings with Cash Predict for iPhone, iPad and Mac. Free with ads or $19.99 per year for Plus in the US.">
   <meta name="twitter:image" content="https://cashpredict.app/img/social/horizon.jpg">
   <meta name="twitter:image:alt" content="Cash Predict shows income and spending on an iPhone above a sunlit mountain landscape.">
-  <link rel="stylesheet" href="assets/css/custom.css?v=horizon-3">
-  <link rel="stylesheet" href="assets/css/gallery.css?v=horizon-3">
-  <script src="assets/js/site.js?v=horizon-3" defer></script>
+  <link rel="stylesheet" href="assets/css/custom.css?v=horizon-4">
+  <link rel="stylesheet" href="assets/css/gallery.css?v=horizon-4">
+  <script src="assets/js/site.js?v=horizon-4" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -104,7 +104,7 @@
     <a class="download" href="https://apps.apple.com/app/apple-store/id6444193844?pt=119005924&amp;ct=website&amp;mt=8">Get the app ↗</a>
   </header>
   <div class="hero-copy wrap">
-    <h1 id="headline">Your balance, <em>tomorrow.</em></h1>
+    <h1 id="headline"><span>Your balance,</span> <em>tomorrow.</em></h1>
     <p>Forecast your cash flow for the next year. See how bills and paydays could change your balance.</p>
     <a class="badge" href="https://apps.apple.com/app/apple-store/id6444193844?pt=119005924&amp;ct=website&amp;mt=8"><img src="img/app-store-white.png" width="166" height="58" alt="Download on the App Store"></a>
   </div>
@@ -171,8 +171,8 @@
         <svg viewBox="0 0 460 198" role="img" aria-label="Cash starts at $2,250, drops to $850 after rent and reaches $2,850 on payday.">
           <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
           <path stroke="currentColor" opacity=".3" stroke-dasharray="3 6" d="M12 26H450M12 92H450M12 158H450"/>
-          <path fill="url(#fade)" d="M14 61H112V148H306V24H448V195H14Z"/>
-          <path stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none" d="M14 61H112V148H306V24H448"/>
+          <path class="area" fill="url(#fade)" d="M14 61H112V148H306V24H448V195H14Z"/>
+          <path class="trajectory" pathLength="1" stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none" d="M14 61H112V148H306V24H448"/>
           <g fill="currentColor" font-size="17"><text x="130" y="121">Rent −$1,400</text><text x="322" y="60">Pay +$2,000</text></g>
           <circle id="point" cx="112" cy="148" r="9" stroke="currentColor" stroke-width="5"/>
         </svg>
@@ -228,6 +228,9 @@
         <h2>From months<br>to <em>years.</em></h2>
         <p>Watch how savings and debt payments could change your net worth month by month. Then look five, ten or even thirty years ahead.</p>
         <p>Adjust inflation, income growth and savings returns to see how each assumption changes the projection.</p>
+        <div class="horizon-scale" aria-hidden="true">
+          <span>Today</span><span>5 yrs</span><span>10 yrs</span><span>30 yrs</span>
+        </div>
         <p class="fine">Projections are estimates. Actual results will vary.</p>
       </div>
       <div class="pair">

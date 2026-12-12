@@ -32,7 +32,7 @@ document.addEventListener('click', event => {
 });
 reveal();
 
-// Reveal only copy and small cards, never device artwork or its ancestors.
+// Native scroll timelines animate whole frames. Older browsers get a single entrance.
 // Content stays visible without JavaScript, IntersectionObserver, or motion.
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver(entries => {
@@ -43,7 +43,11 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
       }
     });
   }, { threshold: 0.15 });
-  document.querySelectorAll('.guide h2, .pricing h2, .trust h2').forEach(element => observer.observe(element));
+  let targets = '.tour-section h2, .grid h2, .guide li, .pricing h3, .closing h2, .closing .badge, .forecast';
+  if (!window.CSS?.supports('animation-timeline:view()')) {
+    targets += ', .screens article, .pair a, .devices .screen-link, .horizon-scale';
+  }
+  document.querySelectorAll(targets).forEach(element => observer.observe(element));
 }
 
 function setupHorizon() {
@@ -104,17 +108,63 @@ function setupHorizon() {
 
   const dates = document.querySelector('#dates');
   const point = document.querySelector('#point');
-  dates.hidden = false;
-  for (const button of dates.children) {
-    button.addEventListener('click', () => {
-      const {day, cash, x, y} = button.dataset;
-      document.querySelector('#day').textContent = day;
-      document.querySelector('output').textContent = cash;
-      point.setAttribute('cx', x);
-      point.setAttribute('cy', y);
-      for (const option of dates.children) option.setAttribute('aria-pressed', option === button);
-    });
+  const path = document.querySelector('.trajectory');
+  const balance = document.querySelector('.forecast output');
+  const buttons = Array.from(dates.children);
+  // Distances along the stepped path, including its two vertical legs.
+  const offsets = [0];
+  for (let i = 1; i < buttons.length; i++) {
+    const prev = buttons[i - 1].dataset, next = buttons[i].dataset;
+    offsets.push(offsets[i - 1] + Math.abs(next.x - prev.x) + Math.abs(next.y - prev.y));
   }
+  const amounts = buttons.map(button => Number(button.dataset.cash.replace(/\D/g, '')));
+  let position = offsets[buttons.findIndex(button => button.matches('[aria-pressed=true]'))];
+  let frame;
+  const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:0});
+  // Keep a single announcement for assistive technology during the count.
+  const display = document.createElement('span');
+  display.setAttribute('aria-hidden', 'true');
+  const spoken = document.createElement('span');
+  spoken.className = 'spoken-balance';
+  display.textContent = spoken.textContent = balance.textContent;
+  balance.replaceChildren(display, spoken);
+  function render(distance) {
+    position = distance;
+    // Count only on the vertical leg of each step, also when reversing mid-flight.
+    const i = Math.max(1, offsets.findIndex(stop => stop >= distance));
+    const height = Math.abs(buttons[i].dataset.y - buttons[i - 1].dataset.y);
+    const fraction = height ? Math.max(0, 1 - (offsets[i] - distance) / height) : 1;
+    const value = amounts[i - 1] + (amounts[i] - amounts[i - 1]) * fraction;
+    const pt = path.getPointAtLength(distance);
+    point.setAttribute('cx', pt.x);
+    point.setAttribute('cy', pt.y);
+    display.textContent = currency.format(value);
+  }
+  function select(button, animate) {
+    cancelAnimationFrame(frame);
+    const end = offsets[buttons.indexOf(button)];
+    const start = position;
+    document.querySelector('#day').textContent = button.dataset.day;
+    spoken.textContent = button.dataset.cash;
+    for (const option of buttons) option.setAttribute('aria-pressed', option === button);
+    if (!animate || start === end) return render(end);
+    const begin = performance.now();
+    const duration = Math.abs(start - end) > 400 ? 650 : 460;
+    function step(now) {
+      const t = Math.min(1, Math.max(0, (now - begin) / duration));
+      const progress = t * t * (3 - 2 * t);
+      render(t === 1 ? end : start + (end - start) * progress);
+      if (t < 1) frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  }
+  dates.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => select(button, !reduced.matches));
+  }
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) select(dates.querySelector('[aria-pressed=true]'), false);
+  });
   document.querySelector('.hint').hidden = false;
 
   const viewer = document.querySelector('#viewer');

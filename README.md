@@ -137,3 +137,10 @@ normal financial store, existing stash and accepted App Store artwork are untouc
 Render scripts/social-card.html at 1200 × 630 with a device scale of one.
 Export to img/social/horizon.jpg. The share card uses the same opening
 artwork as the website. Update both social URLs when changing the filename.
+
+## Road trip film
+
+The second section plays the 26-second film on demand using native controls.
+Keep assets/horizon/road-trip.mp4 and its JPEG poster together. The film has
+stereo sound and uses fictional balances. Check playback and seeking on mobile
+and desktop separately from the silent hero tour.

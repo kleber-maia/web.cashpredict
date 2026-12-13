@@ -138,7 +138,16 @@ for source,item in gallery.items():
 check_frames(page,gallery)
 assert set(page.schemas[0]['screenshot'])==gallery_urls
 
-assert len(page.videos)==1
+assert len(page.videos)==2
+film=page.videos[1]
+assert film['id']=='film' and film['preload']=='none'
+assert {'controls','playsinline','aria-label'} <= film.keys()
+assert not {'autoplay','loop','muted'} & film.keys()
+assert ('href',film['src']) in page.refs
+assert (ROOT/film['poster']).read_bytes().startswith(b'\xff\xd8')
+assert html.index('id="tour"') < html.index('id="film"') < html.index('id="screens"')
+movie=(ROOT/film['src']).read_bytes()
+assert 0<movie.find(b'moov')<movie.find(b'mdat') and b'avc1' in movie and b'soun' in movie
 assert {'muted','loop','playsinline','aria-label'} <= page.videos[0].keys()
 assert 'playback' in page.ids and page.videos[0]['id']=='tour'
 clips=[src for src in page.sources if src.get('type')=='video/mp4']
